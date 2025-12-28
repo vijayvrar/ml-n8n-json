@@ -1,0 +1,393 @@
+{
+  "name": "Diabetes Predictor - Multiple Users - Save the Results",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "bc345a57-dbd1-4718-b2f8-c43ecc3da562",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1024,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1aqvzvLkjAK5pcJFmHv5G8uCMojs9odWSgXYp9ebLpVU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aqvzvLkjAK5pcJFmHv5G8uCMojs9odWSgXYp9ebLpVU/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "f5b0666e-f216-4c18-92ea-0cf2fae832cc",
+      "name": "Read Users from Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -800,
+        -320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JNX56flZrvf0mlXx",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://learn-5i9v.onrender.com/predict",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "age",
+              "value": "={{ $json.age }}"
+            },
+            {
+              "name": "bmi",
+              "value": "={{ $json.bmi }}"
+            },
+            {
+              "name": "HbA1c_level",
+              "value": "={{ $json.HbA1c_level }}"
+            },
+            {
+              "name": "blood_glucose_level",
+              "value": "={{ $json.blood_glucose_level }}"
+            },
+            {
+              "name": "hypertension",
+              "value": "={{ $json.hypertension }}"
+            },
+            {
+              "name": "heart_disease",
+              "value": "={{ $json.heart_disease }}"
+            },
+            {
+              "name": "smoking_history",
+              "value": "={{ $json.smoking_history }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fcd2be96-854b-452e-a1b7-58bf5ffb0882",
+      "name": "ML Prediction API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -560,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "b38eacb9-1631-4aa5-afe6-dda1e07efa5d",
+              "leftValue": "={{$json.prediction.toString()}}",
+              "rightValue": "=1",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "95012793-02ab-49cc-862b-494922a6434a",
+      "name": "IF Prediction is 1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -1216,
+        -592
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "email",
+              "value": "={{ $('Read Users from Google Sheet').item.json.email }}"
+            },
+            {
+              "name": "message",
+              "value": "=Hi {{ $('Read Users from Google Sheet').item.json.name }}, <br>\n\nBased on our Machine Learning analysis, your result indicates a higher risk. <br>\n\nyour Blood glucose level: {{ $('Read Users from Google Sheet').item.json.blood_glucose_level }} <br>\n\nPlease consult a medical professional for further guidance. <br>\n\n– Automated ML System"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7175fc91-1012-4d0e-bccc-ed74934a88cf",
+      "name": "Prepare Email Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "vijaycua@gmail.com",
+        "subject": "ML Health Prediction Alert",
+        "message": "={{$json[\"message\"]}}",
+        "options": {}
+      },
+      "id": "8240a522-a18d-46d8-8583-033cea41f127",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -416
+      ],
+      "webhookId": "237c1530-e75d-4cf8-b547-06f09a064b2a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4zpmqvh9Hd0MZaW2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5ce56766-a5e2-4a0f-9c0d-3725890c6dc3",
+              "leftValue": "={{ $json.prediction }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -352,
+        -320
+      ],
+      "id": "8d7818ae-3851-472d-99f6-e1df08f4bd0f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1l31UEyQW7jnjpBrYDsv6EOedCu9BYAqm7V0gVAaDiSE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l31UEyQW7jnjpBrYDsv6EOedCu9BYAqm7V0gVAaDiSE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "prediction": "={{ $json.prediction }}",
+            "name": "={{ $('Read Users from Google Sheet').item.json.name }}",
+            "email": "={{ $('Read Users from Google Sheet').item.json.email }}",
+            "result": "={{ $json.result }}",
+            "timestamp": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "prediction",
+              "displayName": "prediction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -176,
+        -64
+      ],
+      "id": "fd1ff6b5-3312-43c5-85cf-8b99540a2a82",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JNX56flZrvf0mlXx",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Users from Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Users from Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "ML Prediction API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ML Prediction API": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Prediction is 1": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare Email Message": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Prepare Email Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "64c7389b-d49d-4d03-b5da-2b64be6014cf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09ba8a591374e9cfb25b57fd32c1fd6112025cfbcb49b49903eb35d13b70afce"
+  },
+  "id": "ciTmHG7zcBEqrbyL",
+  "tags": []
+}

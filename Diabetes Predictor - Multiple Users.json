@@ -1,0 +1,292 @@
+{
+  "name": "Diabetes Predictor - Multiple Users",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "93bc5f77-84bd-48f1-ab45-ddfe2feb6cf7",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1616,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1pu_O1OtOoUBOHRHvep9C7h9b5me-BfSPhUSW3Bv3FEY",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pu_O1OtOoUBOHRHvep9C7h9b5me-BfSPhUSW3Bv3FEY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "96c1f202-214b-4a59-b931-4e0cbe69c5fb",
+      "name": "Read Users from Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -1392,
+        -560
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "cKh6gxvMHWsa7SLV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://learn-5i9v.onrender.com/predict",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "age",
+              "value": "={{ $json.age }}"
+            },
+            {
+              "name": "bmi",
+              "value": "={{ $json.bmi }}"
+            },
+            {
+              "name": "HbA1c_level",
+              "value": "={{ $json.HbA1c_level }}"
+            },
+            {
+              "name": "blood_glucose_level",
+              "value": "={{ $json.blood_glucose_level }}"
+            },
+            {
+              "name": "hypertension",
+              "value": "={{ $json.hypertension }}"
+            },
+            {
+              "name": "heart_disease",
+              "value": "={{ $json.heart_disease }}"
+            },
+            {
+              "name": "smoking_history",
+              "value": "={{ $json.smoking_history }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ab9b9270-7c1a-4ebd-891d-1b7f6139ed07",
+      "name": "ML Prediction API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -1152,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "b38eacb9-1631-4aa5-afe6-dda1e07efa5d",
+              "leftValue": "={{$json.prediction.toString()}}",
+              "rightValue": "=1",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "084586e9-3aa8-456c-81d6-574eef7ce2ae",
+      "name": "IF Prediction is 1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -1936,
+        -784
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "email",
+              "value": "={{ $('Read Users from Google Sheet').item.json.email }}"
+            },
+            {
+              "name": "message",
+              "value": "=Hi {{ $('Read Users from Google Sheet').item.json.name }}, <br>\n\nBased on our Machine Learning analysis, your result indicates a higher risk. <br>\n\nyour Blood glucose level: {{ $('Read Users from Google Sheet').item.json.blood_glucose_level }} <br>\n\nPlease consult a medical professional for further guidance. <br>\n\n– Automated ML System"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a910b4c-1a82-4295-8a5f-e325b22eb937",
+      "name": "Prepare Email Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        -720
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "vijaycua@gmail.com",
+        "subject": "ML Health Prediction Alert",
+        "message": "={{$json[\"message\"]}}",
+        "options": {}
+      },
+      "id": "1eeaef5a-6ac4-4f43-965f-a73ebee0122f",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        -656
+      ],
+      "webhookId": "297c2824-6257-45ad-a972-6042f98ecd1c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4zpmqvh9Hd0MZaW2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5ce56766-a5e2-4a0f-9c0d-3725890c6dc3",
+              "leftValue": "={{ $json.prediction }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -944,
+        -560
+      ],
+      "id": "49012f60-bc93-4cf3-bd31-13b5250ecf4d",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Users from Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Users from Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "ML Prediction API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ML Prediction API": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Prediction is 1": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare Email Message": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Prepare Email Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fe8026db-661f-4d30-8a09-63d791f24dbd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09ba8a591374e9cfb25b57fd32c1fd6112025cfbcb49b49903eb35d13b70afce"
+  },
+  "id": "saIdG3f4MTm7dtul",
+  "tags": []
+}

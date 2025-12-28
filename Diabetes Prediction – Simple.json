@@ -1,0 +1,264 @@
+{
+  "name": "Diabetes Prediction – Simple",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        -112
+      ],
+      "id": "bb5638f3-8637-4b0f-9dc6-efb76b9f6347",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eae21b00-73c5-4805-917f-99f073e21fd3",
+              "name": "name",
+              "value": "Olivia Chan",
+              "type": "string"
+            },
+            {
+              "id": "b8bc2e9e-1054-4b46-9a10-2535f6f8b662",
+              "name": "age",
+              "value": "45",
+              "type": "string"
+            },
+            {
+              "id": "d30fa294-c20a-4dca-afbc-4b3f383a297a",
+              "name": "hypertension",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "9f7db7a7-2981-40b8-afbc-7566b90a0352",
+              "name": "heart_disease",
+              "value": "0",
+              "type": "string"
+            },
+            {
+              "id": "71f33a7d-f2b2-459a-98fe-941592ade023",
+              "name": "smoking_history",
+              "value": "never",
+              "type": "string"
+            },
+            {
+              "id": "a27b3def-e468-4137-98c6-d10ee51cfc00",
+              "name": "bmi",
+              "value": "25",
+              "type": "string"
+            },
+            {
+              "id": "298c0cfd-204b-4450-aa8c-9cff75a0905e",
+              "name": "HbA1c_level",
+              "value": "5.5",
+              "type": "string"
+            },
+            {
+              "id": "d75ee9bc-d702-41b2-be2d-2d481b06e262",
+              "name": "blood_glucose_level",
+              "value": "200",
+              "type": "string"
+            },
+            {
+              "id": "db8010c8-1934-4b6d-a3d6-1dbe67b16aae",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -224,
+        -112
+      ],
+      "id": "cbb9cd47-32bc-47b4-a6cf-cc34f99cb064",
+      "name": "Map User Data to JSON"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://learn-5i9v.onrender.com/predict",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "age",
+              "value": "={{ $json.age }}"
+            },
+            {
+              "name": "hypertension",
+              "value": "={{ $json.hypertension }}"
+            },
+            {
+              "name": "smoking_history",
+              "value": "={{ $json.smoking_history }}"
+            },
+            {
+              "name": "bmi",
+              "value": "={{ $json.bmi }}"
+            },
+            {
+              "name": "HbA1c_level",
+              "value": "={{ $json.HbA1c_level }}"
+            },
+            {
+              "name": "blood_glucose_level",
+              "value": "={{ $json.blood_glucose_level }}"
+            },
+            {
+              "name": "heart_disease",
+              "value": "={{ $json.heart_disease }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -16,
+        -112
+      ],
+      "id": "b40a637d-ec39-4e14-b15b-ed20f2b112c3",
+      "name": "Send Data to ML Model"
+    },
+    {
+      "parameters": {
+        "sendTo": "vijayvrar1@gmail.com",
+        "subject": "={{\"Diabetes Prediction Result for \" + $json.name}}",
+        "message": "=Hello {{ $json.name }}, <br>\n\nYour diabetes prediction result is: **{{ $json.result }}**. <br>\n\nHere are the details you provided:<br>\nAge: {{ $json.age }} <br>\nBMI: {{ $json.bmi }} <br>\nBlood Glucose Level: {{ $json['blood glucose'] }}<br><br>\nThank you for using our Diabetes Prediction System.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        -112
+      ],
+      "id": "4926625d-4bf0-48c3-a51d-8562748e9ad5",
+      "name": "Send Prediction Email",
+      "webhookId": "148e7c3f-424d-402f-8b29-d449a27cead1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4zpmqvh9Hd0MZaW2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7d220a60-e1db-47b2-9b98-9f08d9034508",
+              "name": "name",
+              "value": "={{ $('Map User Data to JSON').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "3c64bad0-60c6-4c6f-a852-16ff33f93f82",
+              "name": "age",
+              "value": "={{ $('Map User Data to JSON').item.json.age }}",
+              "type": "string"
+            },
+            {
+              "id": "2e555cda-e0b1-4552-b031-3989f16ca81e",
+              "name": "bmi",
+              "value": "={{ $('Map User Data to JSON').item.json.bmi }}",
+              "type": "string"
+            },
+            {
+              "id": "05a1fa9d-b446-4519-a8d4-44e3f570f7c4",
+              "name": "blood glucose",
+              "value": "={{ $('Map User Data to JSON').item.json.blood_glucose_level }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        192,
+        -112
+      ],
+      "id": "3dd879f7-0b0e-49ab-bcf4-1bc769136852",
+      "name": "Prepare Email Message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Map User Data to JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map User Data to JSON": {
+      "main": [
+        [
+          {
+            "node": "Send Data to ML Model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Data to ML Model": {
+      "main": [
+        [
+          {
+            "node": "Prepare Email Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Email Message": {
+      "main": [
+        [
+          {
+            "node": "Send Prediction Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0af0ca58-f3db-4978-ae05-cdc43b7655a8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09ba8a591374e9cfb25b57fd32c1fd6112025cfbcb49b49903eb35d13b70afce"
+  },
+  "id": "5aX32MRvHjxbhB5R",
+  "tags": []
+}
